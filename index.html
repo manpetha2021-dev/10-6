@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>භූගෝල විද්‍යාව - 10 ශ්‍රේණිය - ශ්‍රී ලංකාවේ කර්මාන්ත</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #16a085;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --light-bg: #f4f7f6;
+            --white: #ffffff;
+        }
+
+        body { 
+            font-family: 'Iskoola Pota', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: var(--light-bg); 
+            padding: 10px; 
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+
+        .container { 
+            max-width: 850px; 
+            margin: 20px auto; 
+            background: var(--white); 
+            padding: 30px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+        }
+
+        .header { 
+            text-align: center; 
+            border-bottom: 5px solid var(--primary); 
+            margin-bottom: 40px; 
+            padding-bottom: 20px; 
+        }
+
+        .header h1 { color: var(--primary); font-size: 2em; margin-bottom: 5px; }
+        .header h2 { color: var(--accent); font-size: 1.4em; margin-top: 0; }
+
+        .question-block { 
+            margin-bottom: 30px; 
+            padding: 25px; 
+            border: 1px solid #dfe6e9; 
+            border-radius: 12px; 
+            background: #fff;
+            transition: transform 0.2s;
+        }
+
+        .question-block:hover { border-color: var(--accent); }
+
+        .q-text { 
+            font-weight: bold; 
+            font-size: 1.15em; 
+            color: var(--primary); 
+            margin-bottom: 15px; 
+            display: block; 
+        }
+
+        .options-list { display: grid; gap: 10px; }
+
+        .option { 
+            display: flex;
+            align-items: center;
+            padding: 15px; 
+            background: #f8f9fa; 
+            border: 2px solid #edeff0; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+        }
+
+        .option:hover { background: #e8f8f5; border-color: var(--accent); }
+        .option input[type="radio"] { margin-right: 15px; transform: scale(1.2); }
+
+        .correct { background-color: #d4edda !important; border-color: #28a745 !important; color: #155724; font-weight: bold; }
+        .wrong { background-color: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; }
+
+        .edit-input { width: 100%; padding: 12px; margin-top: 10px; border: 2px solid var(--accent); border-radius: 6px; display: none; box-sizing: border-box; font-size: 1em; }
+        .is-editing .edit-input { display: block; }
+        .is-editing .q-text, .is-editing .option-label, .is-editing input[type="radio"] { display: none; }
+
+        .control-panel { 
+            position: sticky; 
+            bottom: 20px; 
+            background: rgba(44, 62, 80, 0.98); 
+            padding: 15px 25px; 
+            border-radius: 50px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            gap: 15px; 
+            flex-wrap: wrap; 
+            z-index: 1000; 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3); 
+            margin-top: 30px;
+        }
+
+        button { 
+            padding: 10px 22px; 
+            border: none; 
+            border-radius: 25px; 
+            color: white; 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            font-size: 0.95em;
+        }
+
+        .btn-check { background: var(--success); }
+        .btn-edit { background: var(--accent); }
+        .btn-pdf { background: #e74c3c; }
+        .btn-word { background: #2980b9; }
+        .btn-save { background: #ffffff; color: #000; display: none; }
+        
+        button:hover { opacity: 0.9; transform: translateY(-2px); }
+        #score-display { color: #fff; font-size: 1.1em; font-weight: bold; border-right: 1px solid #555; padding-right: 15px; }
+
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+            .header h1 { font-size: 1.5em; }
+            .control-panel { border-radius: 15px; bottom: 10px; padding: 10px; }
+            #score-display { border-right: none; width: 100%; text-align: center; margin-bottom: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="quiz-area">
+    <div class="header">
+        <h1>භූගෝල විද්‍යාව - 10 ශ්‍රේණිය</h1>
+        <h2>6 වන පරිච්ඡේදය: ශ්‍රී ලංකාවේ කර්මාන්ත</h2>
+    </div>
+    <form id="quizForm">
+        <div id="questions-container"></div>
+    </form>
+</div>
+
+<div class="control-panel">
+    <div id="score-display">ලකුණු: -- / 40</div>
+    <button type="button" class="btn-check" onclick="checkAnswers()">පිළිතුරු පරීක්ෂා කරන්න</button>
+    <button type="button" class="btn-edit" id="editBtn" onclick="verifyTeacher()">සංස්කරණය</button>
+    <button type="button" class="btn-save" id="saveBtn" onclick="saveEdits()">සියල්ල සුරකින්න</button>
+    <button type="button" class="btn-pdf" onclick="generatePDF()">PDF ලබාගන්න</button>
+    <button type="button" class="btn-word" onclick="generateWord()">Word ලබාගන්න</button>
+</div>
+
+<script>
+    let quizData = [
+        { q: "ශ්‍රී ලංකාවේ කාර්මික අංශය වඩාත් පුළුල් වීමට බලපෑ 1977 දී හඳුන්වා දුන් ප්‍රතිපත්තිය කුමක්ද?", a: ["සංවෘත ආර්ථික ප්‍රතිපත්තිය", "නිදහස් ආර්ථික ප්‍රතිපත්තිය", "සමාජවාදී ප්‍රතිපත්තිය", "කෘෂිකාර්මික ප්‍රතිපත්තිය"], c: 1 },
+        { q: "ලෝකයේ උසස්ම වර්ගයේ මිනිරන් ලෙස සැලකෙන ශ්‍රී ලංකාවේ මිනිරන්වල අඩංගු කාබන් ප්‍රතිශතය කොපමණද?", a: ["70% - 80%", "85% - 90%", "97% - 99%", "60% - 75%"], c: 2 },
+        { q: "ශ්‍රී ලංකාවේ මිනිරන් කැණීම් සිදු කරන ප්‍රධාන පතලක් නොවන්නේ?", a: ["බෝගල", "කහටගහ", "කොලොන්ගහ", "සපුගස්කන්ද"], c: 3 },
+        { q: "මිනිරන් කර්මාන්තය මුහුණ දෙන ප්‍රධාන ගැටලුවක් වන්නේ?", a: ["අමුද්‍රව්‍ය හිඟය", "කැණීම් සඳහා අධික පිරිවැයක් දැරීමට සිදුවීම", "වෙළෙඳපොළක් නොමැති වීම", "මිනිරන්වල ගුණාත්මක බව අඩු වීම"], c: 1 },
+        { q: "පිඟන් මැටි (Ceramic) කර්මාන්තය සඳහා යොදා ගන්නා ප්‍රධාන අමුද්‍රව්‍යය කුමක්ද?", a: ["යපස්", "හුණුගල්", "කෙඔලින් (කිරිමැටි)", "මිනිරන්"], c: 2 },
+        { q: "ශ්‍රී ලංකාවේ උසස් තත්ත්වයේ කිරිමැටි (Kaolin) නිධියක් පිහිටා ඇති ප්‍රදේශය?", a: ["බොරලැස්ගමුව", "බෙරුවල", "සපුගස්කන්ද", "පොල්ගහවෙල"], c: 0 },
+        { q: "බෝල මැටි (Ball Clay) බහුලව ලබා ගන්නා ප්‍රදේශය වන්නේ?", a: ["මීටියාගොඩ", "දන්කොටුව", "කළුවැල්ගල", "පිළියන්දල"], c: 2 },
+        { q: "පිඟන් මැටි නිෂ්පාදන සඳහා විදේශ වෙළෙඳපොළේ ඉහළ ඉල්ලුමක් පවතින්නේ ඇයි?", a: ["මිල ඉතා අඩු නිසා", "උසස් නිමාව හා ගුණාත්මක බව නිසා", "වෙනත් රටවල පිඟන් මැටි නැති නිසා", "ප්‍රවාහනය පහසු නිසා"], c: 1 },
+        { q: "ඉලෙක්ට්‍රොනික (විද්‍යුත්) කර්මාන්තය අයත් වන්නේ කුමන වර්ගයටද?", a: ["බර කර්මාන්ත", "අධිතාක්ෂණික කර්මාන්ත", "ප්‍රාථමික කර්මාන්ත", "ගෘහ කර්මාන්ත"], c: 1 },
+        { q: "ලංකාවේ ඉලෙක්ට්‍රොනික කර්මාන්තශාලා බහුලව ව්‍යාප්ත වී ඇත්තේ?", a: ["වියළි කලාපයේ", "ආයෝජන ප්‍රවර්ධන කලාප ආශ්‍රිතව", "වරාය අසල පමණක්", "කඳුකර ප්‍රදේශවල"], c: 1 },
+        { q: "ඉලෙක්ට්‍රොනික කර්මාන්තයෙන් පරිසරයට එකතු වන අහිතකර අපද්‍රව්‍ය හඳුන්වන්නේ?", a: ["කෘෂි අපද්‍රව්‍ය", "E-අපද්‍රව්‍ය (E-waste)", "කාබනික අපද්‍රව්‍ය", "විකිරණශීලී අපද්‍රව්‍ය"], c: 1 },
+        { q: "බොරතෙල් පිරිපහදු කිරීමේදී ලැබෙන අතුරු නිෂ්පාදන ඇසුරෙන් කෙරෙන කර්මාන්තය?", a: ["ලෝකුරු කර්මාන්තය", "පෙට්‍රෝ රසායන කර්මාන්තය", "පිඟන් මැටි කර්මාන්තය", "සිමෙන්ති කර්මාන්තය"], c: 1 },
+        { q: "ලංකාවේ ප්‍රධාන තෙල් පිරිපහදුව පිහිටා ඇත්තේ කොහේද?", a: ["හම්බන්තොට", "සපුගස්කන්ද", "ත්‍රිකුණාමලය", "කොළඹ"], c: 1 },
+        { q: "පෙට්‍රෝ රසායන කර්මාන්තය යටතේ නිපදවන ද්‍රව්‍යයක් නොවන්නේ?", a: ["ප්ලාස්ටික්", "සින්තටික් රෙදි", "පිඟන් ගඩොල්", "තීන්ත වර්ග"], c: 2 },
+        { q: "ලංකාවේ මයික්‍රෝ (Micro) වාහන එකලස් කිරීමේ ප්‍රධාන කර්මාන්තශාලාව පිහිටා ඇත්තේ?", a: ["පිළියන්දල", "පොල්ගහවෙල", "මහනුවර", "ගාල්ල"], c: 1 },
+        { q: "බෝට්ටු නිෂ්පාදන කර්මාන්තය ප්‍රධාන වශයෙන් ව්‍යාප්ත වී ඇති ප්‍රදේශයක් වන්නේ?", a: ["මට්ටක්කුලිය", "අනුරාධපුරය", "නුවරඑළිය", "කුරුණෑගල"], c: 0 },
+        { q: "ශ්‍රී ලංකාවේ සංචාරක කර්මාන්තය ප්‍රධාන වශයෙන්ම රඳා පවතින්නේ?", a: ["කර්මාන්තශාලා නැරඹීම මත", "ස්වාභාවික හා සංස්කෘතික උරුමයන් මත", "සාප්පු සවාරි මත පමණක්", "ශීත දේශගුණය මත පමණක්"], c: 1 },
+        { q: "සංචාරක කලාප හඳුනාගැනීමේදී 'පුරාණ නගර' කලාපයට අයත් නගරයක් වන්නේ?", a: ["හික්කඩුව", "අනුරාධපුරය", "මීගමුව", "බෙරුවල"], c: 1 },
+        { q: "කාර්මික අපනයන මගින් ලංකාවට ලැබෙන විදේශ විනිමය ප්‍රතිශතය දළ වශයෙන් කොපමණද?", a: ["25.5%", "50%", "75.4%", "10%"], c: 2 },
+        { q: "කාර්මික අපනයන අතරින් වැඩිම දායකත්වයක් (41%) සපයන අංශය කුමක්ද?", a: ["මිනිරන්", "මැණික්", "රෙදිපිළි හා ඇඟළුම්", "තේ"], c: 2 },
+        { q: "තලාතු මිනිරන් ලෙස හඳුන්වන්නේ කුමක්ද?", a: ["Graphite", "Mica", "Silica", "Quartz"], c: 1 },
+        { q: "කිරිමැටි නිධි බහුලවම හමුවන්නේ කුමන ආකාරයේ භූමියකද?", a: ["ගිනිකඳු ආශ්‍රිත", "මඩ වගුරු ආශ්‍රිත", "කඳු මුදුන්වල", "මුහුදු වෙරළේ"], c: 1 },
+        { q: "පිඟන් මැටි කර්මාන්තශාලාවක් පිහිටා ඇති ප්‍රදේශයක් වන්නේ?", a: ["දන්කොටුව", "පුත්තලම", "හලාවත", "කන්තලේ"], c: 0 },
+        { q: "ශ්‍රී ලංකාවේ මිනිරන් පතල්වල සේවය කරන ශ්‍රමිකයන් මුහුණ දෙන ප්‍රධාන සෞඛ්‍ය ගැටලුව කුමක්ද?", a: ["දියවැඩියාව", "ශ්වසන පද්ධතිය ආශ්‍රිත රෝග", "ඇස් පෙනීම දුර්වල වීම", "සර්ප දෂ්ටනය"], c: 1 },
+        { q: "සංචාරක කර්මාන්තය මගින් සිදුවන ආර්ථික වාසියක් වන්නේ?", a: ["පරිසරය දූෂණය වීම", "විදේශ විනිමය ඉපයීම", "වන සතුන් දඩයම් කිරීම", "සංස්කෘතිය වෙනස් වීම"], c: 1 },
+        { q: "පෙට්‍රෝ රසායන කර්මාන්තය මුහුණ දෙන ප්‍රධාන අභියෝගය කුමක්ද?", a: ["ශ්‍රමිකයන් නොමැති වීම", "ලෝක වෙළෙඳපොළේ තෙල් මිල උච්චාවචනය වීම", "ලංකාවේ වැසි අඩු වීම", "ඉඩම් හිඟය"], c: 1 },
+        { q: "ඉලෙක්ට්‍රොනික උපාංග නිෂ්පාදනයේදී බහුලව යොදා ගන්නා ලෝහයක් වන්නේ?", a: ["යකඩ", "තඹ", "ඊයම්", "මැංගනීස්"], c: 1 },
+        { q: "මිනිරන් කර්මාන්තය වර්තමානයේ පවත්වාගෙන යනු ලබන්නේ?", a: ["රජය මගින් පමණි", "පෞද්ගලික අංශය මගින්", "විදේශීය සමාගම් මගින් පමණි", "ගෘහ කර්මාන්තයක් ලෙස"], c: 1 },
+        { q: "ලංකාවේ සංචාරක කලාප කීයක් හඳුනාගෙන තිබේද?", a: ["4", "5", "7", "10"], c: 2 },
+        { q: "කාර්මික නිෂ්පාදන ක්‍රියාවලිය සඳහා අධික ශක්තියක් ලබා දෙන්නේ?", a: ["සුළං බලය", "විදුලිය හා ඉන්ධන", "සූර්ය බලය", "මානව ශක්තිය"], c: 1 },
+        { q: "කර්මාන්ත මගින් සිදුවන වායු දූෂණය අවම කිරීමට ගත හැකි පියවරක් වන්නේ?", a: ["කර්මාන්තශාලා වසා දැමීම", "උස් දුම් කවුළු හා පෙරහන් භාවිතය", "වැඩිපුර ගල් අඟුරු දහනය", "වැසි වනාන්තර කැපීම"], c: 1 },
+        { q: "ලංකාවේ දළ දේශීය නිෂ්පාදිතයට (GDP) කාර්මික අංශයෙන් ලැබෙන දායකත්වය දළ වශයෙන්?", a: ["11.1%", "31.4%", "57.5%", "5%"], c: 1 },
+        { q: "සංචාරක කර්මාන්තය ආශ්‍රිත 'වක්‍ර රැකියා' සඳහා උදාහරණයක් වන්නේ?", a: ["හෝටල් කළමනාකරු", "සංචාරක මඟ පෙන්වන්නා", "හස්ත කර්මාන්ත නිෂ්පාදකයා", "ගුවන් නියමුවා"], c: 2 },
+        { q: "ඇඟළුම් කර්මාන්තශාලා ලංකාවේ ගම්මාන කරා ව්‍යාප්ත කිරීමට බලපෑ වැඩසටහන?", a: ["ඇඟළුම් 200 වැඩසටහන", "මහවැලි ව්‍යාපාරය", "ගම් උදාව", "දිවි නැගුම"], c: 0 },
+        { q: "පිඟන් මැටි කර්මාන්තයේදී 'පිඟන් ගඩොල්' නිෂ්පාදනය සඳහා ප්‍රසිද්ධ ආයතනයක් වන්නේ?", a: ["ලංකා ටයිල්ස් (Lanka Tiles)", "ලංකා ලෝහ", "ලංකා සීනි", "පැරෂුට්"], c: 0 },
+        { q: "මිනිරන්වලින් නිපදවන උපකරණයක් නොවන්නේ?", a: ["පැන්සල් කූරු", "වියළි කෝෂ (බැටරි)", "විද්‍යුත් මෝටර් බුරුසු", "සිමෙන්ති ගඩොල්"], c: 3 },
+        { q: "ඉලෙක්ට්‍රොනික අපද්‍රව්‍ය නිසා පරිසරයට එකතු වන බැර ලෝහයක් වන්නේ?", a: ["යකඩ", "රසදිය", "මැග්නීසියම්", "ඇලුමිනියම්"], c: 1 },
+        { q: "පෙට්‍රෝ රසායන කර්මාන්තයෙන් නිපදවන 'සින්තටික් රබර්' යොදා ගන්නේ?", a: ["ටයර් නිෂ්පාදනයට", "ආහාර නිෂ්පාදනයට", "පොත් මුද්‍රණයට", "වීදුරු නිෂ්පාදනයට"], c: 0 },
+        { q: "ලංකාවේ සංචාරක ආකර්ෂණය දිනාගත් 'දකුණු වෙරළබඩ' කලාපයට අයත් නගරයක් වන්නේ?", a: ["ත්‍රිකුණාමලය", "හික්කඩුව", "මන්නාරම", "කල්පිටිය"], c: 1 },
+        { q: "කර්මාන්ත දියුණු කිරීමේදී අවධානය යොමු කළ යුතු 'තිසාර සංවර්ධනය' යනු?", a: ["පරිසරය විනාශ කර ලාභ ලැබීම", "අනාගත පරපුරට සම්පත් ඉතිරි කරමින් සංවර්ධනය වීම", "කර්මාන්තශාලා පමණක් ඉදි කිරීම", "තාක්ෂණය භාවිතා නොකිරීම"], c: 1 }
+    ];
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        container.innerHTML = '';
+        quizData.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'question-block';
+            div.id = `q-block-${index}`;
+            let optionsHtml = '';
+            item.a.forEach((opt, i) => {
+                optionsHtml += `
+                    <label class="option">
+                        <input type="radio" name="q${index}" value="${i}">
+                        <span class="option-label">${opt}</span>
+                        <input type="text" class="edit-input" data-q="${index}" data-a="${i}" value="${opt}">
+                    </label>
+                `;
+            });
+            div.innerHTML = `
+                <span class="q-text">${index + 1}. ${item.q}</span>
+                <input type="text" class="edit-input q-edit-field" data-q="${index}" value="${item.q}">
+                <div class="options-list">${optionsHtml}</div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function verifyTeacher() {
+        const password = prompt("සංස්කරණය සඳහා රහස් අංකය (Password) ඇතුළත් කරන්න:");
+        if (password === "4112") {
+            document.getElementById('quiz-area').classList.add('is-editing');
+            document.getElementById('editBtn').style.display = 'none';
+            document.getElementById('saveBtn').style.display = 'inline-block';
+        } else {
+            alert("රහස් අංකය වැරදියි!");
+        }
+    }
+
+    function saveEdits() {
+        document.querySelectorAll('.q-edit-field').forEach(input => {
+            quizData[input.dataset.q].q = input.value;
+        });
+        document.querySelectorAll('.edit-input:not(.q-edit-field)').forEach(input => {
+            quizData[input.dataset.q].a[input.dataset.a] = input.value;
+        });
+        document.getElementById('quiz-area').classList.remove('is-editing');
+        document.getElementById('editBtn').style.display = 'inline-block';
+        document.getElementById('saveBtn').style.display = 'none';
+        renderQuestions();
+        alert("සියලු වෙනස්කම් සාර්ථකව සුරැකුණි!");
+    }
+
+    function checkAnswers() {
+        let score = 0;
+        quizData.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const opts = document.getElementById(`q-block-${index}`).querySelectorAll('.option');
+            opts.forEach(o => o.classList.remove('correct', 'wrong'));
+            if (selected) {
+                if (parseInt(selected.value) === item.c) {
+                    score++;
+                    selected.parentElement.classList.add('correct');
+                } else {
+                    selected.parentElement.classList.add('wrong');
+                    opts[item.c].classList.add('correct');
+                }
+            } else {
+                opts[item.c].classList.add('correct');
+            }
+        });
+        document.getElementById('score-display').innerText = `ලකුණු: ${score} / 40`;
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    function generatePDF() {
+        const element = document.getElementById('quiz-area');
+        const opt = {
+            margin: 10,
+            filename: 'SL_Industry_Quiz_Grade10.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+
+    function generateWord() {
+        let content = document.getElementById('quiz-area').innerText;
+        let blob = new Blob(['\ufeff', content], { type: 'application/msword' });
+        let url = URL.createObjectURL(blob);
+        let link = document.createElement('a');
+        link.href = url;
+        link.download = 'SL_Industry_Quiz.doc';
+        link.click();
+    }
+
+    renderQuestions();
+</script>
+</body>
+</html>
